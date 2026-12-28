@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { LINES } from "./commentary/lines.js";
 
 const WIDTH = 600;
 const HEIGHT = 400;
@@ -24,6 +25,7 @@ export default function App() {
   const [score, setScore] = useState({ player: 0, computer: 0 });
   const [seconds, setSeconds] = useState(MATCH_SECONDS);
   const [matchId, setMatchId] = useState(0);
+  const [comment, setComment] = useState("");
 
   useEffect(() => {
     const ctx = canvasRef.current.getContext("2d");
@@ -36,6 +38,8 @@ export default function App() {
     let freeUntil = 0;
 
     let timeLeft = MATCH_SECONDS * 1000;
+
+    let endSaid = false;
 
     const onKeyDown = (e) => {
       keys[e.key] = true;
@@ -52,6 +56,12 @@ export default function App() {
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    function announce(event) {
+      const lang = "en";
+      const list = LINES[event][lang];
+      setComment(list[Math.floor(Math.random() * list.length)]);
     }
 
     function resetPositions() {
@@ -73,6 +83,11 @@ export default function App() {
 
       timeLeft = Math.max(0, timeLeft - elapsed);
       setSeconds(Math.ceil(timeLeft / 1000));
+
+      if (timeLeft === 0 && !endSaid) {
+        announce("end");
+        endSaid = true;
+      }
 
       // when time is up, step is 0, so nothing moves
       const step = timeLeft > 0 ? elapsed / (1000 / 60) : 0;
@@ -161,9 +176,11 @@ export default function App() {
 
       if (inGoalMouth && ball.x >= WIDTH - BALL_RADIUS) {
         setScore((s) => ({ ...s, player: s.player + 1 }));
+        announce("goal_player");
         resetPositions();
       } else if (inGoalMouth && ball.x <= BALL_RADIUS) {
         setScore((s) => ({ ...s, computer: s.computer + 1 }));
+        announce("goal_computer");
         resetPositions();
       }
 
@@ -228,6 +245,7 @@ export default function App() {
     setScore({ player: 0, computer: 0 });
     setSeconds(MATCH_SECONDS);
     setMatchId((id) => id + 1);
+    setComment("");
   }
 
   return (
@@ -236,6 +254,7 @@ export default function App() {
         You {score.player} : {score.computer} Computer | Time: {seconds}
       </h2>
       <p>{result}</p>
+      <p>{comment}</p>
       <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} />
       <br />
       <button onClick={restart}>Restart</button>
