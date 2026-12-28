@@ -11,4 +11,12 @@ export const LINES = {
     en: ["Full time!", "Melkam Genna!"],
     am: ["ጨዋታው አለቀ!", "መልካም ገና!"],
   },
+  miss: {
+    en: ["Just wide!", "So close!"],
+    am: ["ለጥቂት ወጣ!", "በጣም ተጠግቶ ነበር!"],
+  },
+  save: {
+    en: ["Great save!", "Brilliant block!"],
+    am: ["ግሩም መከላከል!", "ኳሷን አዳናት!"],
+  },
 };

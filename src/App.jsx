@@ -150,6 +150,13 @@ export default function App() {
       ball.vx *= FRICTION ** step;
       ball.vy *= FRICTION ** step;
 
+      const hitsSide = ball.x < BALL_RADIUS || ball.x > WIDTH - BALL_RADIUS;
+      const outsideGoal = Math.abs(ball.y - HEIGHT / 2) >= GOAL_HEIGHT / 2;
+
+      if (hitsSide && outsideGoal && Math.abs(ball.vx) > 2) {
+        announce("miss");
+      }
+
       // walls: put the ball back inside and point it inward
       if (ball.x < BALL_RADIUS) {
         ball.x = BALL_RADIUS;
@@ -199,6 +206,17 @@ export default function App() {
         const dy = ball.y - who.y;
         const distance = Math.hypot(dx, dy);
         if (distance > PLAYER_RADIUS + BALL_RADIUS) return;
+
+        // was the ball heading into this side's goal?
+        const goalX = who === player ? 0 : WIDTH;
+        const towardGoal = who === player ? ball.vx < -2 : ball.vx > 2;
+
+        if (towardGoal && Math.abs(goalX - ball.x) < 150) {
+          const yAtGoal = ball.y + ball.vy * ((goalX - ball.x) / ball.vx);
+          if (Math.abs(yAtGoal - HEIGHT / 2) < GOAL_HEIGHT / 2) {
+            announce("save");
+          }
+        }
 
         const inCorner =
           (ball.x < CORNER || ball.x > WIDTH - CORNER) &&
