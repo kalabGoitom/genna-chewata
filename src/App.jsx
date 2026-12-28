@@ -4,20 +4,56 @@ const WIDTH = 600;
 const HEIGHT = 400;
 const BALL_RADIUS = 10;
 
+const PLAYER_RADIUS = 15;
+const PLAYER_SPEED = 4;
+
 export default function App() {
   const canvasRef = useRef(null);
 
   useEffect(() => {
     const ctx = canvasRef.current.getContext("2d");
     const ball = { x: WIDTH / 2, y: HEIGHT / 2, vx: 3, vy: 2 };
+    const player = { x: 100, y: HEIGHT / 2 };
+    const keys = {};
     let frameId;
 
+    const onKeyDown = (e) => {
+      keys[e.key] = true;
+      e.preventDefault();
+    };
+    const onKeyUp = (e) => {
+      keys[e.key] = false;
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+
+    function drawCircle(x, y, radius, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     function loop() {
-      // 1. update
+      // move player
+      if (keys.ArrowUp) player.y -= PLAYER_SPEED;
+      if (keys.ArrowDown) player.y += PLAYER_SPEED;
+      if (keys.ArrowLeft) player.x -= PLAYER_SPEED;
+      if (keys.ArrowRight) player.x += PLAYER_SPEED;
+
+      // keep player inside the field
+      player.x = Math.max(
+        PLAYER_RADIUS,
+        Math.min(WIDTH - PLAYER_RADIUS, player.x),
+      );
+      player.y = Math.max(
+        PLAYER_RADIUS,
+        Math.min(HEIGHT - PLAYER_RADIUS, player.y),
+      );
+
+      // move and bounce ball
       ball.x += ball.vx;
       ball.y += ball.vy;
-
-      // 2. bounce
       if (ball.x - BALL_RADIUS <= 0 || ball.x + BALL_RADIUS >= WIDTH) {
         ball.vx = -ball.vx;
       }
@@ -25,20 +61,22 @@ export default function App() {
         ball.vy = -ball.vy;
       }
 
-      // 3. draw (the field also erases the old ball)
+      // draw
       ctx.fillStyle = "green";
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
-      ctx.fillStyle = "white";
-      ctx.beginPath();
-      ctx.arc(ball.x, ball.y, BALL_RADIUS, 0, Math.PI * 2);
-      ctx.fill();
+      drawCircle(ball.x, ball.y, BALL_RADIUS, "white");
+      drawCircle(player.x, player.y, PLAYER_RADIUS, "red");
 
-      // 4. ask for the next frame
       frameId = requestAnimationFrame(loop);
     }
 
     loop();
-    return () => cancelAnimationFrame(frameId);
+
+    return () => {
+      cancelAnimationFrame(frameId);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    };
   }, []);
 
   return <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} />;
