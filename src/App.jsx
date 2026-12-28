@@ -7,12 +7,16 @@ const BALL_RADIUS = 10;
 const PLAYER_RADIUS = 15;
 const PLAYER_SPEED = 4;
 
+const HIT_POWER = 5;
+
+const FRICTION = 0.98;
+
 export default function App() {
   const canvasRef = useRef(null);
 
   useEffect(() => {
     const ctx = canvasRef.current.getContext("2d");
-    const ball = { x: WIDTH / 2, y: HEIGHT / 2, vx: 3, vy: 2 };
+    const ball = { x: WIDTH / 2, y: HEIGHT / 2, vx: 0, vy: 0 };
     const player = { x: 100, y: HEIGHT / 2 };
     const keys = {};
     let frameId;
@@ -54,11 +58,26 @@ export default function App() {
       // move and bounce ball
       ball.x += ball.vx;
       ball.y += ball.vy;
+
+      // friction
+      ball.vx *= FRICTION;
+      ball.vy *= FRICTION;
+
       if (ball.x - BALL_RADIUS <= 0 || ball.x + BALL_RADIUS >= WIDTH) {
         ball.vx = -ball.vx;
       }
       if (ball.y - BALL_RADIUS <= 0 || ball.y + BALL_RADIUS >= HEIGHT) {
         ball.vy = -ball.vy;
+      }
+
+      // player hits ball
+      const dx = ball.x - player.x;
+      const dy = ball.y - player.y;
+      const distance = Math.hypot(dx, dy);
+
+      if (distance > 0 && distance <= PLAYER_RADIUS + BALL_RADIUS) {
+        ball.vx = (dx / distance) * HIT_POWER;
+        ball.vy = (dy / distance) * HIT_POWER;
       }
 
       // draw
