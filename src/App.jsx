@@ -26,6 +26,8 @@ export default function App() {
   const [seconds, setSeconds] = useState(MATCH_SECONDS);
   const [matchId, setMatchId] = useState(0);
   const [comment, setComment] = useState("");
+  const [lang, setLang] = useState("en");
+  const langRef = useRef("en");
 
   useEffect(() => {
     const ctx = canvasRef.current.getContext("2d");
@@ -59,7 +61,7 @@ export default function App() {
     }
 
     function announce(event) {
-      const lang = "en";
+      const lang = langRef.current;
       const list = LINES[event][lang];
       setComment(list[Math.floor(Math.random() * list.length)]);
     }
@@ -266,6 +268,12 @@ export default function App() {
     setComment("");
   }
 
+  function toggleLang() {
+    const next = lang === "en" ? "am" : "en";
+    langRef.current = next;
+    setLang(next);
+  }
+
   return (
     <>
       <h2>
@@ -276,6 +284,7 @@ export default function App() {
       <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} />
       <br />
       <button onClick={restart}>Restart</button>
+      <button onClick={toggleLang}>{lang === "en" ? "አማርኛ" : "English"}</button>
     </>
   );
 }
