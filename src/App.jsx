@@ -1,28 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { LINES } from "./commentary/lines.js";
-
-const WIDTH = 600;
-const HEIGHT = 400;
-const BALL_RADIUS = 10;
-
-const PLAYER_RADIUS = 15;
-const PLAYER_SPEED = 4;
-
-const HIT_POWER = 5;
-
-const FRICTION = 0.98;
-
-const GOAL_HEIGHT = 120;
-
-const LEVELS = {
-  easy: { speed: 1.5, delay: 400 },
-  medium: { speed: 2.5, delay: 200 },
-  hard: { speed: 3.5, delay: 0 },
-};
-
-const CORNER = 40;
-
-const MATCH_SECONDS = 60;
+import {
+  WIDTH,
+  HEIGHT,
+  BALL_RADIUS,
+  PLAYER_RADIUS,
+  PLAYER_SPEED,
+  HIT_POWER,
+  FRICTION,
+  GOAL_HEIGHT,
+  CORNER,
+  MATCH_SECONDS,
+  LEVELS,
+} from "./game/constants.js";
+import { render } from "./game/render.js";
 
 export default function App() {
   const canvasRef = useRef(null);
@@ -62,13 +53,6 @@ export default function App() {
     };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
-
-    function drawCircle(x, y, radius, color) {
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
 
     function announce(event) {
       const lang = langRef.current;
@@ -214,14 +198,6 @@ export default function App() {
         resetPositions();
       }
 
-      // draw
-      ctx.fillStyle = "green";
-      ctx.fillRect(0, 0, WIDTH, HEIGHT);
-      drawCircle(ball.x, ball.y, BALL_RADIUS, "white");
-      drawCircle(player.x, player.y, PLAYER_RADIUS, "red");
-
-      drawCircle(computer.x, computer.y, PLAYER_RADIUS, "blue");
-
       function hitBall(who) {
         if (lastTime < freeUntil) return; // ball is escaping a corner
 
@@ -258,10 +234,7 @@ export default function App() {
         }
       }
 
-      const goalTop = (HEIGHT - GOAL_HEIGHT) / 2;
-      ctx.fillStyle = "yellow";
-      ctx.fillRect(0, goalTop, 5, GOAL_HEIGHT);
-      ctx.fillRect(WIDTH - 5, goalTop, 5, GOAL_HEIGHT);
+      render(ctx, ball, player, computer);
 
       frameId = requestAnimationFrame(loop);
     }
