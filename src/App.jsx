@@ -14,7 +14,11 @@ const FRICTION = 0.98;
 
 const GOAL_HEIGHT = 120;
 
-const COMPUTER_SPEED = 1.5;
+const LEVELS = {
+  easy: { speed: 1.5, delay: 400 },
+  medium: { speed: 2.5, delay: 200 },
+  hard: { speed: 3.5, delay: 0 },
+};
 
 const CORNER = 40;
 
@@ -29,6 +33,9 @@ export default function App() {
   const [lang, setLang] = useState("en");
   const langRef = useRef("en");
 
+  const [level, setLevel] = useState("medium");
+  const levelRef = useRef("medium");
+
   useEffect(() => {
     const ctx = canvasRef.current.getContext("2d");
     const ball = { x: WIDTH / 2, y: HEIGHT / 2, vx: 0, vy: 0 };
@@ -42,6 +49,9 @@ export default function App() {
     let timeLeft = MATCH_SECONDS * 1000;
 
     let endSaid = false;
+
+    const seen = { x: WIDTH / 2, y: HEIGHT / 2 };
+    let nextLook = 0;
 
     const onKeyDown = (e) => {
       keys[e.key] = true;
@@ -75,6 +85,8 @@ export default function App() {
       player.y = HEIGHT / 2;
       computer.x = WIDTH - 100;
       computer.y = HEIGHT / 2;
+      seen.x = WIDTH / 2;
+      seen.y = HEIGHT / 2;
     }
 
     let lastTime;
@@ -110,19 +122,27 @@ export default function App() {
         Math.min(HEIGHT - PLAYER_RADIUS, player.y),
       );
 
+      // computer only "looks" at the ball every so often
+      const { speed, delay } = LEVELS[levelRef.current];
+      if (time >= nextLook) {
+        seen.x = ball.x;
+        seen.y = ball.y;
+        nextLook = time + delay;
+      }
+
       // which way is "behind the ball"?
-      const defending = ball.x > WIDTH / 2;
-      const bx = defending ? WIDTH - ball.x : ball.x;
-      const by = defending ? HEIGHT / 2 - ball.y : ball.y - HEIGHT / 2;
+      const defending = seen.x > WIDTH / 2;
+      const bx = defending ? WIDTH - seen.x : seen.x;
+      const by = defending ? HEIGHT / 2 - seen.y : seen.y - HEIGHT / 2;
       const behind = Math.hypot(bx, by) || 1;
 
-      let targetX = ball.x + (bx / behind) * 20;
-      let targetY = ball.y + (by / behind) * 20;
+      let targetX = seen.x + (bx / behind) * 20;
+      let targetY = seen.y + (by / behind) * 20;
 
-      if (computer.x < ball.x) {
-        const side = computer.y < ball.y ? -1 : 1; // -1 above, 1 below
-        targetX = ball.x + 30;
-        targetY = ball.y + side * 60;
+      if (computer.x < seen.x) {
+        const side = computer.y < seen.y ? -1 : 1;
+        targetX = seen.x + 30;
+        targetY = seen.y + side * 60;
       }
 
       const cx = targetX - computer.x;
@@ -130,8 +150,9 @@ export default function App() {
       const length = Math.hypot(cx, cy);
 
       if (length > 0) {
-        computer.x += (cx / length) * COMPUTER_SPEED * step;
-        computer.y += (cy / length) * COMPUTER_SPEED * step;
+        const move = Math.min(speed * step, length); // don't overshoot
+        computer.x += (cx / length) * move;
+        computer.y += (cy / length) * move;
       }
 
       // keep computer inside the field
@@ -274,6 +295,11 @@ export default function App() {
     setLang(next);
   }
 
+  function chooseLevel(name) {
+    levelRef.current = name;
+    setLevel(name);
+  }
+
   return (
     <>
       <h2>
@@ -285,6 +311,17 @@ export default function App() {
       <br />
       <button onClick={restart}>Restart</button>
       <button onClick={toggleLang}>{lang === "en" ? "አማርኛ" : "English"}</button>
+      <div>
+        {Object.keys(LEVELS).map((name) => (
+          <button
+            key={name}
+            onClick={() => chooseLevel(name)}
+            disabled={level === name}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
     </>
   );
 }
