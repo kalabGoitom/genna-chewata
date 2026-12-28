@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const WIDTH = 600;
 const HEIGHT = 400;
@@ -11,8 +11,11 @@ const HIT_POWER = 5;
 
 const FRICTION = 0.98;
 
+const GOAL_HEIGHT = 120;
+
 export default function App() {
   const canvasRef = useRef(null);
+  const [score, setScore] = useState({ player: 0, computer: 0 });
 
   useEffect(() => {
     const ctx = canvasRef.current.getContext("2d");
@@ -36,6 +39,15 @@ export default function App() {
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    function resetPositions() {
+      ball.x = WIDTH / 2;
+      ball.y = HEIGHT / 2;
+      ball.vx = 0;
+      ball.vy = 0;
+      player.x = 100;
+      player.y = HEIGHT / 2;
     }
 
     let lastTime;
@@ -91,6 +103,17 @@ export default function App() {
       const dy = ball.y - player.y;
       const distance = Math.hypot(dx, dy);
 
+      // goals
+      const inGoalMouth = Math.abs(ball.y - HEIGHT / 2) < GOAL_HEIGHT / 2;
+
+      if (inGoalMouth && ball.x >= WIDTH - BALL_RADIUS) {
+        setScore((s) => ({ ...s, player: s.player + 1 }));
+        resetPositions();
+      } else if (inGoalMouth && ball.x <= BALL_RADIUS) {
+        setScore((s) => ({ ...s, computer: s.computer + 1 }));
+        resetPositions();
+      }
+
       if (distance > 0 && distance <= PLAYER_RADIUS + BALL_RADIUS) {
         ball.vx = (dx / distance) * HIT_POWER;
         ball.vy = (dy / distance) * HIT_POWER;
@@ -101,6 +124,11 @@ export default function App() {
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
       drawCircle(ball.x, ball.y, BALL_RADIUS, "white");
       drawCircle(player.x, player.y, PLAYER_RADIUS, "red");
+
+      const goalTop = (HEIGHT - GOAL_HEIGHT) / 2;
+      ctx.fillStyle = "yellow";
+      ctx.fillRect(0, goalTop, 5, GOAL_HEIGHT);
+      ctx.fillRect(WIDTH - 5, goalTop, 5, GOAL_HEIGHT);
 
       frameId = requestAnimationFrame(loop);
     }
@@ -114,5 +142,12 @@ export default function App() {
     };
   }, []);
 
-  return <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} />;
+  return (
+    <>
+      <h2>
+        You {score.player} : {score.computer} Computer
+      </h2>
+      <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} />
+    </>
+  );
 }
