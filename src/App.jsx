@@ -13,13 +13,17 @@ const FRICTION = 0.98;
 
 const GOAL_HEIGHT = 120;
 
-const COMPUTER_SPEED = 2.5;
+const COMPUTER_SPEED = 1.5;
 
 const CORNER = 40;
+
+const MATCH_SECONDS = 60;
 
 export default function App() {
   const canvasRef = useRef(null);
   const [score, setScore] = useState({ player: 0, computer: 0 });
+  const [seconds, setSeconds] = useState(MATCH_SECONDS);
+  const [matchId, setMatchId] = useState(0);
 
   useEffect(() => {
     const ctx = canvasRef.current.getContext("2d");
@@ -30,6 +34,8 @@ export default function App() {
     let frameId;
 
     let freeUntil = 0;
+
+    let timeLeft = MATCH_SECONDS * 1000;
 
     const onKeyDown = (e) => {
       keys[e.key] = true;
@@ -62,8 +68,14 @@ export default function App() {
     let lastTime;
 
     function loop(time) {
-      const step = lastTime ? Math.min((time - lastTime) / (1000 / 60), 3) : 1;
+      const elapsed = lastTime ? Math.min(time - lastTime, 50) : 0;
       lastTime = time;
+
+      timeLeft = Math.max(0, timeLeft - elapsed);
+      setSeconds(Math.ceil(timeLeft / 1000));
+
+      // when time is up, step is 0, so nothing moves
+      const step = timeLeft > 0 ? elapsed / (1000 / 60) : 0;
 
       // move player
       if (keys.ArrowUp) player.y -= PLAYER_SPEED * step;
@@ -203,14 +215,30 @@ export default function App() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
     };
-  }, []);
+  }, [matchId]);
+
+  let result = "";
+  if (seconds === 0) {
+    if (score.player > score.computer) result = "You win!";
+    else if (score.computer > score.player) result = "Computer wins!";
+    else result = "Draw";
+  }
+
+  function restart() {
+    setScore({ player: 0, computer: 0 });
+    setSeconds(MATCH_SECONDS);
+    setMatchId((id) => id + 1);
+  }
 
   return (
     <>
       <h2>
-        You {score.player} : {score.computer} Computer
+        You {score.player} : {score.computer} Computer | Time: {seconds}
       </h2>
+      <p>{result}</p>
       <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} />
+      <br />
+      <button onClick={restart}>Restart</button>
     </>
   );
 }
