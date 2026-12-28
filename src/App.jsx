@@ -13,6 +13,10 @@ const FRICTION = 0.98;
 
 const GOAL_HEIGHT = 120;
 
+const COMPUTER_SPEED = 2.5;
+
+const CORNER = 40;
+
 export default function App() {
   const canvasRef = useRef(null);
   const [score, setScore] = useState({ player: 0, computer: 0 });
@@ -21,8 +25,11 @@ export default function App() {
     const ctx = canvasRef.current.getContext("2d");
     const ball = { x: WIDTH / 2, y: HEIGHT / 2, vx: 0, vy: 0 };
     const player = { x: 100, y: HEIGHT / 2 };
+    const computer = { x: WIDTH - 100, y: HEIGHT / 2 };
     const keys = {};
     let frameId;
+
+    let freeUntil = 0;
 
     const onKeyDown = (e) => {
       keys[e.key] = true;
@@ -48,6 +55,8 @@ export default function App() {
       ball.vy = 0;
       player.x = 100;
       player.y = HEIGHT / 2;
+      computer.x = WIDTH - 100;
+      computer.y = HEIGHT / 2;
     }
 
     let lastTime;
@@ -70,6 +79,40 @@ export default function App() {
       player.y = Math.max(
         PLAYER_RADIUS,
         Math.min(HEIGHT - PLAYER_RADIUS, player.y),
+      );
+
+      // which way is "behind the ball"?
+      const defending = ball.x > WIDTH / 2;
+      const bx = defending ? WIDTH - ball.x : ball.x;
+      const by = defending ? HEIGHT / 2 - ball.y : ball.y - HEIGHT / 2;
+      const behind = Math.hypot(bx, by) || 1;
+
+      let targetX = ball.x + (bx / behind) * 20;
+      let targetY = ball.y + (by / behind) * 20;
+
+      if (computer.x < ball.x) {
+        const side = computer.y < ball.y ? -1 : 1; // -1 above, 1 below
+        targetX = ball.x + 30;
+        targetY = ball.y + side * 60;
+      }
+
+      const cx = targetX - computer.x;
+      const cy = targetY - computer.y;
+      const length = Math.hypot(cx, cy);
+
+      if (length > 0) {
+        computer.x += (cx / length) * COMPUTER_SPEED * step;
+        computer.y += (cy / length) * COMPUTER_SPEED * step;
+      }
+
+      // keep computer inside the field
+      computer.x = Math.max(
+        PLAYER_RADIUS,
+        Math.min(WIDTH - PLAYER_RADIUS, computer.x),
+      );
+      computer.y = Math.max(
+        PLAYER_RADIUS,
+        Math.min(HEIGHT - PLAYER_RADIUS, computer.y),
       );
 
       // move ball
@@ -97,11 +140,9 @@ export default function App() {
         ball.y = HEIGHT - BALL_RADIUS;
         ball.vy = -Math.abs(ball.vy);
       }
-
-      // player hits ball
-      const dx = ball.x - player.x;
-      const dy = ball.y - player.y;
-      const distance = Math.hypot(dx, dy);
+      // hit ball
+      hitBall(player);
+      hitBall(computer);
 
       // goals
       const inGoalMouth = Math.abs(ball.y - HEIGHT / 2) < GOAL_HEIGHT / 2;
@@ -114,16 +155,38 @@ export default function App() {
         resetPositions();
       }
 
-      if (distance > 0 && distance <= PLAYER_RADIUS + BALL_RADIUS) {
-        ball.vx = (dx / distance) * HIT_POWER;
-        ball.vy = (dy / distance) * HIT_POWER;
-      }
-
       // draw
       ctx.fillStyle = "green";
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
       drawCircle(ball.x, ball.y, BALL_RADIUS, "white");
       drawCircle(player.x, player.y, PLAYER_RADIUS, "red");
+
+      drawCircle(computer.x, computer.y, PLAYER_RADIUS, "blue");
+
+      function hitBall(who) {
+        if (lastTime < freeUntil) return; // ball is escaping a corner
+
+        const dx = ball.x - who.x;
+        const dy = ball.y - who.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance > PLAYER_RADIUS + BALL_RADIUS) return;
+
+        const inCorner =
+          (ball.x < CORNER || ball.x > WIDTH - CORNER) &&
+          (ball.y < CORNER || ball.y > HEIGHT - CORNER);
+
+        if (inCorner) {
+          const tx = WIDTH / 2 - ball.x;
+          const ty = HEIGHT / 2 - ball.y;
+          const length = Math.hypot(tx, ty);
+          ball.vx = (tx / length) * HIT_POWER;
+          ball.vy = (ty / length) * HIT_POWER;
+          freeUntil = lastTime + 400; // milliseconds
+        } else if (distance > 0) {
+          ball.vx = (dx / distance) * HIT_POWER;
+          ball.vy = (dy / distance) * HIT_POWER;
+        }
+      }
 
       const goalTop = (HEIGHT - GOAL_HEIGHT) / 2;
       ctx.fillStyle = "yellow";
