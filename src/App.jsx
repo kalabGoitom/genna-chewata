@@ -38,12 +38,17 @@ export default function App() {
       ctx.fill();
     }
 
-    function loop() {
+    let lastTime;
+
+    function loop(time) {
+      const step = lastTime ? Math.min((time - lastTime) / (1000 / 60), 3) : 1;
+      lastTime = time;
+
       // move player
-      if (keys.ArrowUp) player.y -= PLAYER_SPEED;
-      if (keys.ArrowDown) player.y += PLAYER_SPEED;
-      if (keys.ArrowLeft) player.x -= PLAYER_SPEED;
-      if (keys.ArrowRight) player.x += PLAYER_SPEED;
+      if (keys.ArrowUp) player.y -= PLAYER_SPEED * step;
+      if (keys.ArrowDown) player.y += PLAYER_SPEED * step;
+      if (keys.ArrowLeft) player.x -= PLAYER_SPEED * step;
+      if (keys.ArrowRight) player.x += PLAYER_SPEED * step;
 
       // keep player inside the field
       player.x = Math.max(
@@ -55,19 +60,30 @@ export default function App() {
         Math.min(HEIGHT - PLAYER_RADIUS, player.y),
       );
 
-      // move and bounce ball
-      ball.x += ball.vx;
-      ball.y += ball.vy;
+      // move ball
+      ball.x += ball.vx * step;
+      ball.y += ball.vy * step;
 
       // friction
-      ball.vx *= FRICTION;
-      ball.vy *= FRICTION;
+      ball.vx *= FRICTION ** step;
+      ball.vy *= FRICTION ** step;
 
-      if (ball.x - BALL_RADIUS <= 0 || ball.x + BALL_RADIUS >= WIDTH) {
-        ball.vx = -ball.vx;
+      // walls: put the ball back inside and point it inward
+      if (ball.x < BALL_RADIUS) {
+        ball.x = BALL_RADIUS;
+        ball.vx = Math.abs(ball.vx);
       }
-      if (ball.y - BALL_RADIUS <= 0 || ball.y + BALL_RADIUS >= HEIGHT) {
-        ball.vy = -ball.vy;
+      if (ball.x > WIDTH - BALL_RADIUS) {
+        ball.x = WIDTH - BALL_RADIUS;
+        ball.vx = -Math.abs(ball.vx);
+      }
+      if (ball.y < BALL_RADIUS) {
+        ball.y = BALL_RADIUS;
+        ball.vy = Math.abs(ball.vy);
+      }
+      if (ball.y > HEIGHT - BALL_RADIUS) {
+        ball.y = HEIGHT - BALL_RADIUS;
+        ball.vy = -Math.abs(ball.vy);
       }
 
       // player hits ball
@@ -89,7 +105,7 @@ export default function App() {
       frameId = requestAnimationFrame(loop);
     }
 
-    loop();
+    frameId = requestAnimationFrame(loop);
 
     return () => {
       cancelAnimationFrame(frameId);
