@@ -231,19 +231,32 @@ export default function App() {
 
   return (
     <main className="game">
-      <h2>
-        You {score.player} : {score.computer} Computer | Time: {seconds}
-      </h2>
+      <div className="scoreboard">
+        <span className="you">You {score.player}</span>
+        <span className="time">{seconds}</span>
+        <span className="computer">{score.computer} Computer</span>
+      </div>
       <p>{result}</p>
       <p>{comment}</p>
-      <canvas
-        ref={canvasRef}
-        width={WIDTH}
-        height={HEIGHT}
-        style={{ maxWidth: "100%", height: "auto" }}
-      />
+      <div className="menu">
+        <button onClick={restart}>Restart</button>
+        <button onClick={toggleLang}>
+          {lang === "en" ? "አማርኛ" : "English"}
+        </button>
+        {Object.keys(LEVELS).map((name) => (
+          <button
+            key={name}
+            onClick={() => chooseLevel(name)}
+            disabled={level === name}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
 
-      <div>
+      <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} />
+
+      <div className="pad">
         <button data-key="ArrowUp" style={touchStyle} {...touchHandlers}>
           ▲
         </button>
@@ -257,20 +270,6 @@ export default function App() {
         <button data-key="ArrowRight" style={touchStyle} {...touchHandlers}>
           ▶
         </button>
-      </div>
-      <br />
-      <button onClick={restart}>Restart</button>
-      <button onClick={toggleLang}>{lang === "en" ? "አማርኛ" : "English"}</button>
-      <div>
-        {Object.keys(LEVELS).map((name) => (
-          <button
-            key={name}
-            onClick={() => chooseLevel(name)}
-            disabled={level === name}
-          >
-            {name}
-          </button>
-        ))}
       </div>
     </main>
   );

@@ -40,7 +40,62 @@ body {
   );
 }
 
+.scoreboard {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 12px 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.you {
+  color: var(--red);
+}
+
+.computer {
+  color: var(--blue);
+}
+
+.time {
+  font-size: 2rem;
+}
+
+.game p {
+  min-height: 1.5em;
+  margin: 4px 0;
+}
+
+button {
+  font: inherit;
+  margin: 4px;
+  padding: 8px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--cloth);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+button:disabled {
+  background: var(--ink);
+  color: var(--cloth);
+  cursor: default;
+}
+
 canvas {
   display: block;
   margin: 0 auto;
+  max-width: 100%;
+  max-height: 60vh;
+}
+
+.menu {
+  margin-bottom: 8px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pad {
+    display: none;
+  }
 }
