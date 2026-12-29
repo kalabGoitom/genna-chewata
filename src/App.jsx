@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LINES } from "./commentary/lines.js";
+import { fallbackLine } from "./commentary/commentator.jsx";
 import {
   WIDTH,
   HEIGHT,
@@ -50,9 +50,7 @@ export default function App() {
     let nextLook = 0;
 
     function announce(event) {
-      const lang = langRef.current;
-      const list = LINES[event][lang];
-      setComment(list[Math.floor(Math.random() * list.length)]);
+      setComment(fallbackLine(event, langRef.current));
     }
 
     function touch(who, goalX) {
