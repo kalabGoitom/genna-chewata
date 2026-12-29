@@ -1,0 +1,46 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap");
+
+:root {
+  --cloth: #fbfaf6;
+  --ink: #23201b;
+  --straw: #c9a94f;
+  --red: #b3261e;
+  --blue: #1f4e9a;
+  font-family: "Noto Sans Ethiopic", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--cloth);
+  color: var(--ink);
+}
+
+.game {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px;
+  text-align: center;
+}
+
+/* woven stripe inspired by tibeb */
+.game::before {
+  content: "";
+  display: block;
+  height: 10px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--red) 0 16px,
+    var(--straw) 16px 24px,
+    var(--blue) 24px 40px,
+    var(--straw) 40px 48px
+  );
+}
+
+canvas {
+  display: block;
+  margin: 0 auto;
+}

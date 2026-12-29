@@ -230,7 +230,7 @@ export default function App() {
   };
 
   return (
-    <>
+    <main className="game">
       <h2>
         You {score.player} : {score.computer} Computer | Time: {seconds}
       </h2>
@@ -272,6 +272,6 @@ export default function App() {
           </button>
         ))}
       </div>
-    </>
+    </main>
   );
 }
