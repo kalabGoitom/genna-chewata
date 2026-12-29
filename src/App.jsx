@@ -6,14 +6,13 @@ import {
   BALL_RADIUS,
   PLAYER_RADIUS,
   PLAYER_SPEED,
-  HIT_POWER,
   FRICTION,
   GOAL_HEIGHT,
-  CORNER,
   MATCH_SECONDS,
   LEVELS,
-} from "./game/constants.js";
-import { render } from "./game/render.js";
+} from "./game/constants.jsx";
+import { render } from "./game/render.jsx";
+import { hitBall } from "./game/physics.jsx";
 
 export default function App() {
   const canvasRef = useRef(null);
@@ -58,6 +57,14 @@ export default function App() {
       const lang = langRef.current;
       const list = LINES[event][lang];
       setComment(list[Math.floor(Math.random() * list.length)]);
+    }
+
+    function touch(who, goalX) {
+      if (lastTime < freeUntil) return; // ball is escaping a corner
+
+      const { saved, cornered } = hitBall(ball, who, goalX);
+      if (saved) announce("save");
+      if (cornered) freeUntil = lastTime + 400;
     }
 
     function resetPositions() {
@@ -182,8 +189,8 @@ export default function App() {
         ball.vy = -Math.abs(ball.vy);
       }
       // hit ball
-      hitBall(player);
-      hitBall(computer);
+      touch(player, 0);
+      touch(computer, WIDTH);
 
       // goals
       const inGoalMouth = Math.abs(ball.y - HEIGHT / 2) < GOAL_HEIGHT / 2;
@@ -197,43 +204,6 @@ export default function App() {
         announce("goal_computer");
         resetPositions();
       }
-
-      function hitBall(who) {
-        if (lastTime < freeUntil) return; // ball is escaping a corner
-
-        const dx = ball.x - who.x;
-        const dy = ball.y - who.y;
-        const distance = Math.hypot(dx, dy);
-        if (distance > PLAYER_RADIUS + BALL_RADIUS) return;
-
-        // was the ball heading into this side's goal?
-        const goalX = who === player ? 0 : WIDTH;
-        const towardGoal = who === player ? ball.vx < -2 : ball.vx > 2;
-
-        if (towardGoal && Math.abs(goalX - ball.x) < 150) {
-          const yAtGoal = ball.y + ball.vy * ((goalX - ball.x) / ball.vx);
-          if (Math.abs(yAtGoal - HEIGHT / 2) < GOAL_HEIGHT / 2) {
-            announce("save");
-          }
-        }
-
-        const inCorner =
-          (ball.x < CORNER || ball.x > WIDTH - CORNER) &&
-          (ball.y < CORNER || ball.y > HEIGHT - CORNER);
-
-        if (inCorner) {
-          const tx = WIDTH / 2 - ball.x;
-          const ty = HEIGHT / 2 - ball.y;
-          const length = Math.hypot(tx, ty);
-          ball.vx = (tx / length) * HIT_POWER;
-          ball.vy = (ty / length) * HIT_POWER;
-          freeUntil = lastTime + 400; // milliseconds
-        } else if (distance > 0) {
-          ball.vx = (dx / distance) * HIT_POWER;
-          ball.vy = (dy / distance) * HIT_POWER;
-        }
-      }
-
       render(ctx, ball, player, computer);
 
       frameId = requestAnimationFrame(loop);

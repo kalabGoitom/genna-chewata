@@ -4,7 +4,7 @@ import {
   BALL_RADIUS,
   PLAYER_RADIUS,
   GOAL_HEIGHT,
-} from "./constants.js";
+} from "./constants.jsx";
 
 function drawCircle(ctx, x, y, radius, color) {
   ctx.fillStyle = color;
