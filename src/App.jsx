@@ -14,6 +14,7 @@ import {
 import { render } from "./game/render.jsx";
 import { hitBall } from "./game/physics.jsx";
 import { moveComputer } from "./game/opponents.jsx";
+import { listenForKeys } from "./game/inputs.jsx";
 
 export default function App() {
   const canvasRef = useRef(null);
@@ -27,12 +28,16 @@ export default function App() {
   const [level, setLevel] = useState("medium");
   const levelRef = useRef("medium");
 
+  const keysRef = useRef({});
+
   useEffect(() => {
     const ctx = canvasRef.current.getContext("2d");
     const ball = { x: WIDTH / 2, y: HEIGHT / 2, vx: 0, vy: 0 };
     const player = { x: 100, y: HEIGHT / 2 };
     const computer = { x: WIDTH - 100, y: HEIGHT / 2 };
-    const keys = {};
+    const keys = keysRef.current;
+    const stopKeys = listenForKeys(keys);
+
     let frameId;
 
     let freeUntil = 0;
@@ -43,16 +48,6 @@ export default function App() {
 
     const seen = { x: WIDTH / 2, y: HEIGHT / 2 };
     let nextLook = 0;
-
-    const onKeyDown = (e) => {
-      keys[e.key] = true;
-      e.preventDefault();
-    };
-    const onKeyUp = (e) => {
-      keys[e.key] = false;
-    };
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("keyup", onKeyUp);
 
     function announce(event) {
       const lang = langRef.current;
@@ -181,8 +176,7 @@ export default function App() {
 
     return () => {
       cancelAnimationFrame(frameId);
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("keyup", onKeyUp);
+      stopKeys();
     };
   }, [matchId]);
 
@@ -211,6 +205,30 @@ export default function App() {
     setLevel(name);
   }
 
+  function press(e) {
+    keysRef.current[e.currentTarget.dataset.key] = true;
+  }
+
+  function release(e) {
+    keysRef.current[e.currentTarget.dataset.key] = false;
+  }
+
+  const touchHandlers = {
+    onPointerDown: press,
+    onPointerUp: release,
+    onPointerLeave: release,
+    onPointerCancel: release,
+    onContextMenu: (e) => e.preventDefault(),
+  };
+
+  const touchStyle = {
+    width: 64,
+    height: 64,
+    fontSize: 24,
+    touchAction: "none",
+    userSelect: "none",
+  };
+
   return (
     <>
       <h2>
@@ -218,7 +236,28 @@ export default function App() {
       </h2>
       <p>{result}</p>
       <p>{comment}</p>
-      <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} />
+      <canvas
+        ref={canvasRef}
+        width={WIDTH}
+        height={HEIGHT}
+        style={{ maxWidth: "100%", height: "auto" }}
+      />
+
+      <div>
+        <button data-key="ArrowUp" style={touchStyle} {...touchHandlers}>
+          ▲
+        </button>
+        <br />
+        <button data-key="ArrowLeft" style={touchStyle} {...touchHandlers}>
+          ◀
+        </button>
+        <button data-key="ArrowDown" style={touchStyle} {...touchHandlers}>
+          ▼
+        </button>
+        <button data-key="ArrowRight" style={touchStyle} {...touchHandlers}>
+          ▶
+        </button>
+      </div>
       <br />
       <button onClick={restart}>Restart</button>
       <button onClick={toggleLang}>{lang === "en" ? "አማርኛ" : "English"}</button>
