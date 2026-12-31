@@ -2,7 +2,7 @@
 
 A small browser game inspired by Genna, the traditional Ethiopian Christmas game played with curved sticks and a ball. This is a simplified version: you against one computer player, seen from above.
 
-**Play it:** ADD-YOUR-LIVE-LINK
+**Play it:** [https://genna-chewata.vercel.app]
 
 ## Rules
 
@@ -71,4 +71,4 @@ Online multiplayer, accounts and leaderboards.
 
 ## Author
 
-Kalab, computer science student and web developer in Addis Ababa.
+Kalab, computer science student and web developer in Mekelle.
