@@ -16,14 +16,14 @@ import { hitBall } from "./game/physics.jsx";
 import { moveComputer } from "./game/opponents.jsx";
 import { listenForKeys } from "./game/inputs.jsx";
 
-export default function App() {
+export default function App({ initialLang = "en" }) {
+  const [lang, setLang] = useState(initialLang);
+  const langRef = useRef(initialLang);
   const canvasRef = useRef(null);
   const [score, setScore] = useState({ player: 0, computer: 0 });
   const [seconds, setSeconds] = useState(MATCH_SECONDS);
   const [matchId, setMatchId] = useState(0);
   const [comment, setComment] = useState("");
-  const [lang, setLang] = useState("en");
-  const langRef = useRef("en");
 
   const [level, setLevel] = useState("medium");
   const levelRef = useRef("medium");
@@ -68,6 +68,7 @@ export default function App() {
       const text = await getLine(event, { ...tally }, lang);
       if (text && active && id === latest) setComment(text);
     }
+
     function touch(who, goalX) {
       if (lastTime < freeUntil) return; // ball is escaping a corner
 
