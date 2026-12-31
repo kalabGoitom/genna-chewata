@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { fallbackLine } from "./commentary/commentator.jsx";
+import { fallbackLine, getLine } from "./commentary/commentator.jsx";
 import {
   WIDTH,
   HEIGHT,
@@ -49,10 +49,25 @@ export default function App() {
     const seen = { x: WIDTH / 2, y: HEIGHT / 2 };
     let nextLook = 0;
 
-    function announce(event) {
-      setComment(fallbackLine(event, langRef.current));
-    }
+    const tally = { player: 0, computer: 0 };
+    let latest = 0;
+    let active = true;
 
+    let holdUntil = 0;
+
+    async function announce(event) {
+      const minor = event === "save" || event === "miss";
+      if (minor && Date.now() < holdUntil) return;
+
+      const id = ++latest;
+      const lang = langRef.current;
+      setComment(fallbackLine(event, lang));
+      if (minor) return;
+
+      holdUntil = Date.now() + 7000;
+      const text = await getLine(event, { ...tally }, lang);
+      if (text && active && id === latest) setComment(text);
+    }
     function touch(who, goalX) {
       if (lastTime < freeUntil) return; // ball is escaping a corner
 
